@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"math"
 	"net/http"
@@ -102,8 +103,8 @@ func (g *GlobalHandler) Search(source config.Source, w http.ResponseWriter, r *h
 		cancel()
 
 		if err != nil {
-			if err == context.DeadlineExceeded {
-				g.errorHandler(w, r, "Search timed out", http.StatusInternalServerError)
+			if errors.Is(err, context.DeadlineExceeded) {
+				g.errorHandler(w, r, "Search took too long to complete. Try using a more specific query or adding filters.", http.StatusGatewayTimeout)
 
 				return
 			}
